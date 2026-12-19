@@ -41,6 +41,7 @@ sub decode_rfc3548 { return decode_base32(@_) }
 sub decode_base32 {
     my $arg = uc(shift || '');    # mimic MIME::Base64
 
+    $arg =~ tr|A-Z2-7||cd;        # skip characters outside the alphabet
     $arg =~ tr|A-Z2-7|\0-\37|;
     $arg = unpack('B*', $arg);
     $arg =~ s/000(.....)/$1/g;
@@ -74,6 +75,7 @@ sub decode_09AV { return decode_base32hex(@_) }
 sub decode_base32hex {
     my $arg = uc(shift || '');    # mimic MIME::Base64
 
+    $arg =~ tr|0-9A-V||cd;        # skip characters outside the alphabet
     $arg =~ tr|0-9A-V|\0-\37|;
     $arg = unpack('B*', $arg);
     $arg =~ s/000(.....)/$1/g;
