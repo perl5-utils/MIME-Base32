@@ -10,6 +10,7 @@ our @EXPORT    = qw(encode_base32 decode_base32);
 our @EXPORT_OK = qw(
     encode_rfc3548 decode_rfc3548 encode_09AV decode_09AV
     encode_base32hex decode_base32hex
+    encode_base32_padded encode_base32hex_padded
 );
 
 our $VERSION = "1.303";
@@ -33,6 +34,11 @@ sub encode_base32 {
     $arg = pack('B*', $arg);
     $arg =~ tr|\0-\37|A-Z2-7|;
     return $arg;
+}
+
+sub encode_base32_padded {
+    my $arg = encode_base32(@_);
+    return $arg . "=" x (-length($arg) % 8);
 }
 
 sub decode         { return decode_base32(@_) }
@@ -68,6 +74,11 @@ sub encode_base32hex {
     $arg = pack('B*', $arg);
     $arg =~ tr|\0-\37|0-9A-V|;
     return $arg;
+}
+
+sub encode_base32hex_padded {
+    my $arg = encode_base32hex(@_);
+    return $arg . "=" x (-length($arg) % 8);
 }
 
 sub decode_09AV { return decode_base32hex(@_) }
@@ -156,6 +167,16 @@ Synonym for C<encode_base32>
 
 Encode a string of text or binary data.
 
+=head2 encode_base32_padded
+
+    use MIME::Base32 qw(encode_base32_padded);
+    my $encoded = encode_base32_padded("some string");
+
+Like C<encode_base32>, but pads the result with C<=> to a multiple of eight
+characters, as L<RFC-3548, Section 5|https://tools.ietf.org/html/rfc3548#section-5>
+describes.  C<encode_base32> leaves the padding off, which some formats such
+as C<otpauth:> URIs require.  The decode functions accept either form.
+
 =head2 encode_09AV
 
 Synonym for C<encode_base32hex>
@@ -165,6 +186,13 @@ Synonym for C<encode_base32hex>
     my $encoded = MIME::Base32::encode_base32hex("some string");
 
 Encode a string of text or binary data. This uses the C<hex> (or C<[0-9A-V]>) method.
+
+=head2 encode_base32hex_padded
+
+    my $encoded = MIME::Base32::encode_base32hex_padded("some string");
+
+Like C<encode_base32hex>, but pads the result with C<=> to a multiple of
+eight characters.
 
 =head1 AUTHORS
 
