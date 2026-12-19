@@ -4,6 +4,8 @@ use 5.008001;
 use strict;
 use warnings;
 
+use Carp ();
+
 require Exporter;
 our @ISA       = qw(Exporter);
 our @EXPORT    = qw(encode_base32 decode_base32);
@@ -21,6 +23,8 @@ sub encode_rfc3548 { return encode_base32(@_) }
 sub encode_base32 {
     my $arg = shift;
     return '' unless defined($arg);    # mimic MIME::Base64
+    utf8::downgrade($arg, 1)
+      or Carp::croak("Wide character in subroutine entry");
 
     $arg = unpack('B*', $arg);
     $arg =~ s/(.....)/000$1/g;
@@ -55,6 +59,8 @@ sub encode_09AV { return encode_base32hex(@_) }
 sub encode_base32hex {
     my $arg = shift;
     return '' unless defined($arg);    # mimic MIME::Base64
+    utf8::downgrade($arg, 1)
+      or Carp::croak("Wide character in subroutine entry");
 
     $arg = unpack('B*', $arg);
     $arg =~ s/(.....)/000$1/g;

@@ -5,6 +5,7 @@ use warnings;
 use ExtUtils::MakeMaker;
 
 my %RUN_DEPS = (
+    'Carp' => 0,
     'Exporter' => 0,
     'utf8' => 0,
 );
