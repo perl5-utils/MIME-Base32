@@ -40,6 +40,7 @@ sub decode_rfc3548 { return decode_base32(@_) }
 
 sub decode_base32 {
     my $arg = uc(shift || '');    # mimic MIME::Base64
+    $arg =~ s/=.*\z//s;           # padding marks the end of the data
 
     $arg =~ tr|A-Z2-7|\0-\37|;
     $arg = unpack('B*', $arg);
@@ -73,6 +74,7 @@ sub decode_09AV { return decode_base32hex(@_) }
 
 sub decode_base32hex {
     my $arg = uc(shift || '');    # mimic MIME::Base64
+    $arg =~ s/=.*\z//s;           # padding marks the end of the data
 
     $arg =~ tr|0-9A-V|\0-\37|;
     $arg = unpack('B*', $arg);
